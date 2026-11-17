@@ -1,0 +1,20 @@
+# Credenciales y configuración local (NUNCA subir al repositorio)
+.env
+.env.*
+config.php
+config.local.php
+**/config/config.php
+credenciales*.txt
+*.pem
+*.key
+
+# Respaldos y registros
+*.log
+*.bak
+*.dump
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
