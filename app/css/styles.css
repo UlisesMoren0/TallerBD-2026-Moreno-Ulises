@@ -1,0 +1,776 @@
+/* =============================================================================
+   Control de préstamos de equipo tecnológico - Hoja de estilos global
+   Tema "Cielo": azules cielo, tarjetas translúcidas y animaciones suaves.
+
+   Contenido:
+     1. Variables
+     2. Base y tipografía
+     3. Fondo animado
+     4. Estructura (menú, cabecera, contenido, pie)
+     5. Componentes (tarjetas, botones, insignias)
+     6. Animaciones
+     7. Pantallas pequeñas (menú tipo cajón)
+     8. Preferencia de menos movimiento
+   ========================================================================== */
+
+/* 1. Variables ------------------------------------------------------------- */
+:root {
+    --color-primario: #0b79c4;
+    --color-primario-oscuro: #075a96;
+    --color-primario-suave: #e1f2fd;
+    --color-enfoque: #0b79c4;
+
+    --menu-texto: #0b3a5c;
+    --menu-texto-suave: #2f5f85;
+    --menu-linea: rgba(11, 58, 92, 0.12);
+    --menu-hover: rgba(11, 121, 196, 0.12);
+
+    --fondo: #f2f9fe;
+    --superficie: #ffffff;
+    --texto: #14283a;
+    --texto-suave: #4f6578;
+    --borde: #cfe3f3;
+
+    /* Efecto cristal de las tarjetas */
+    --vidrio: rgba(255, 255, 255, 0.72);
+    --vidrio-borde: rgba(255, 255, 255, 0.85);
+
+    /* Degradados */
+    --degradado-boton: linear-gradient(135deg, #0b79c4 0%, #075a96 100%);
+    --degradado-hero: linear-gradient(120deg, #064e82 0%, #0b79c4 55%, #0d84d0 100%);
+
+    /* Estados: verde, ámbar, rojo y gris se conservan para distinguirlos */
+    --ok: #17663d;
+    --ok-fondo: #e2f4ea;
+    --aviso: #8a5a00;
+    --aviso-fondo: #fff1d2;
+    --peligro: #a82a22;
+    --peligro-oscuro: #861f19;
+    --peligro-fondo: #fde6e4;
+    --neutro: #3d5063;
+    --neutro-fondo: #e6edf3;
+
+    --radio: 10px;
+    --radio-grande: 20px;
+    --sombra: 0 8px 24px rgba(11, 90, 150, 0.08);
+    --sombra-fuerte: 0 14px 32px rgba(11, 90, 150, 0.16);
+    --ancho-menu: 250px;
+    --fuente: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* 2. Base y tipografía ------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    font-family: var(--fuente);
+    color: var(--texto);
+    background: var(--fondo);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    background: #bfe3fa;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0 0 0.5rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+h1 { font-size: clamp(1.55rem, 1.1rem + 1.6vw, 2.15rem); }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; }
+
+p {
+    margin: 0 0 1rem;
+}
+
+a {
+    color: var(--color-primario-oscuro);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--color-enfoque);
+    outline-offset: 2px;
+}
+
+.texto-suave {
+    color: var(--texto-suave);
+}
+
+/* Texto solo para lectores de pantalla */
+.solo-lectores {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* 3. Fondo animado ------------------------------------------------------------ */
+.fondo-cielo {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: linear-gradient(180deg, #dff1fd 0%, #f2f9fe 55%, #ffffff 100%);
+}
+
+.nube {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.55;
+    will-change: transform;
+}
+
+.nube-1 {
+    top: -120px;
+    left: 18%;
+    width: 460px;
+    height: 460px;
+    background: #8fcdf5;
+    animation: flotar 24s ease-in-out infinite alternate;
+}
+
+.nube-2 {
+    top: 35%;
+    right: -100px;
+    width: 380px;
+    height: 380px;
+    background: #bfe3fa;
+    animation: flotar 30s ease-in-out -8s infinite alternate-reverse;
+}
+
+.nube-3 {
+    bottom: -160px;
+    left: -80px;
+    width: 420px;
+    height: 420px;
+    background: #a5dafb;
+    animation: flotar 28s ease-in-out -14s infinite alternate;
+}
+
+/* 4. Estructura general -------------------------------------------------------- */
+.app {
+    display: grid;
+    grid-template-columns: var(--ancho-menu) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+        "menu superior"
+        "menu contenido"
+        "menu pie";
+    gap: 1rem;
+    min-height: 100vh;
+    padding: 1rem;
+}
+
+/* Casilla oculta que abre y cierra el menú en pantallas pequeñas (sin JavaScript) */
+.menu-toggle {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.menu-toggle:focus-visible ~ .app .boton-menu {
+    outline: 3px solid var(--color-enfoque);
+    outline-offset: 2px;
+}
+
+/* Menú lateral */
+.menu {
+    grid-area: menu;
+    position: sticky;
+    top: 1rem;
+    align-self: start;
+    height: calc(100vh - 2rem);
+    overflow-y: auto;
+    padding: 1rem 0;
+    border: 1px solid var(--vidrio-borde);
+    border-radius: var(--radio-grande);
+    background: var(--vidrio);
+    box-shadow: var(--sombra);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0 0.75rem 0.5rem;
+    padding: 0.25rem 0.5rem 1rem;
+    border-bottom: 1px solid var(--menu-linea);
+    color: var(--color-primario-oscuro);
+    text-decoration: none;
+}
+
+.marca-icono {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: var(--degradado-boton);
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(11, 121, 196, 0.35);
+    transition: transform 0.4s ease;
+}
+
+.marca:hover .marca-icono {
+    transform: rotate(-8deg) scale(1.06);
+}
+
+.marca-texto {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.marca-texto strong {
+    font-size: 0.92rem;
+    white-space: nowrap;
+}
+
+.marca-texto small {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--texto-suave);
+}
+
+.menu nav {
+    padding: 0 0.75rem;
+}
+
+.menu-titulo {
+    margin: 1.1rem 0.75rem 0.35rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--menu-texto-suave);
+}
+
+.menu a.enlace {
+    display: block;
+    padding: 0.6rem 0.9rem;
+    border-radius: 12px;
+    color: var(--menu-texto);
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.menu a.enlace:hover {
+    background: var(--menu-hover);
+    color: var(--color-primario-oscuro);
+    transform: translateX(4px);
+}
+
+.menu a.enlace[aria-current="page"] {
+    background: var(--degradado-boton);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 6px 14px rgba(11, 121, 196, 0.28);
+}
+
+.menu a.enlace[aria-current="page"]:hover {
+    color: #ffffff;
+    transform: none;
+}
+
+/* Cabecera superior */
+.superior {
+    grid-area: superior;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 1rem 0.6rem 1.25rem;
+    border: 1px solid var(--vidrio-borde);
+    border-radius: var(--radio-grande);
+    background: var(--vidrio);
+    box-shadow: var(--sombra);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.superior-izquierda {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.superior-titulo {
+    font-weight: 600;
+    color: var(--texto-suave);
+}
+
+.usuario {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.usuario-avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-primario-suave);
+    color: var(--color-primario-oscuro);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.usuario-nombre {
+    font-weight: 600;
+}
+
+/* Botón de hamburguesa (solo se ve en pantallas pequeñas) */
+.boton-menu {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 42px;
+    height: 42px;
+    padding: 0 10px;
+    border-radius: 12px;
+    background: var(--color-primario-suave);
+    cursor: pointer;
+}
+
+.boton-menu span {
+    display: block;
+    height: 2.5px;
+    border-radius: 2px;
+    background: var(--color-primario-oscuro);
+    transition: transform 0.3s ease, opacity 0.2s ease;
+}
+
+.menu-toggle:checked ~ .app .boton-menu span:nth-child(1) {
+    transform: translateY(7.5px) rotate(45deg);
+}
+
+.menu-toggle:checked ~ .app .boton-menu span:nth-child(2) {
+    opacity: 0;
+}
+
+.menu-toggle:checked ~ .app .boton-menu span:nth-child(3) {
+    transform: translateY(-7.5px) rotate(-45deg);
+}
+
+/* Fondo oscuro detrás del menú abierto (solo en pantallas pequeñas) */
+.cortina {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(8, 40, 70, 0.38);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+/* Contenido principal */
+.contenido {
+    grid-area: contenido;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    min-width: 0;
+    max-width: 1240px;
+}
+
+.encabezado-pagina p {
+    margin: 0;
+    color: var(--texto-suave);
+}
+
+/* Pie de página */
+.pie {
+    grid-area: pie;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    text-align: center;
+    color: var(--texto-suave);
+}
+
+/* 5. Componentes ---------------------------------------------------------------- */
+
+/* Banner de bienvenida con degradado animado */
+.hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    border-radius: 22px;
+    background: var(--degradado-hero);
+    background-size: 200% 200%;
+    color: #ffffff;
+    box-shadow: 0 14px 34px rgba(7, 90, 150, 0.28);
+    animation: subir 0.6s ease both, degradado 14s ease-in-out infinite alternate;
+}
+
+.hero::before,
+.hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    pointer-events: none;
+}
+
+.hero::before {
+    top: -90px;
+    right: -60px;
+    width: 240px;
+    height: 240px;
+    animation: flotar 9s ease-in-out infinite alternate;
+}
+
+.hero::after {
+    right: 18%;
+    bottom: -80px;
+    width: 150px;
+    height: 150px;
+    animation: flotar 12s ease-in-out -4s infinite alternate;
+}
+
+.hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.hero h1 {
+    margin-bottom: 0.4rem;
+    color: #ffffff;
+}
+
+.hero p {
+    max-width: 52ch;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.hero a:focus-visible {
+    outline-color: #ffffff;
+}
+
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+/* Tarjetas de cristal */
+.tarjeta {
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--vidrio-borde);
+    border-radius: 18px;
+    background: var(--vidrio);
+    box-shadow: var(--sombra);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+/* Tarjetas que reaccionan al pasar el cursor (por ejemplo, las de resumen) */
+.tarjeta-interactiva {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tarjeta-interactiva:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--sombra-fuerte);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .menu,
+    .superior,
+    .tarjeta {
+        background: rgba(255, 255, 255, 0.94);
+    }
+}
+
+/* Botones */
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radio);
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease,
+        background-position 0.4s ease;
+}
+
+.boton:hover {
+    transform: translateY(-2px);
+}
+
+.boton:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.boton-primario {
+    background: var(--degradado-boton);
+    background-size: 160% 160%;
+    background-position: 0% 50%;
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(11, 121, 196, 0.3);
+}
+
+.boton-primario:hover {
+    background-position: 100% 50%;
+    box-shadow: 0 10px 20px rgba(11, 121, 196, 0.38);
+}
+
+.boton-secundario {
+    border-color: var(--color-primario);
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--color-primario-oscuro);
+}
+
+.boton-secundario:hover {
+    background: var(--color-primario-suave);
+}
+
+.boton-peligro {
+    background: var(--peligro);
+    color: #ffffff;
+}
+
+.boton-peligro:hover {
+    background: var(--peligro-oscuro);
+}
+
+/* Botones para fondos de color (por ejemplo, dentro del banner) */
+.boton-claro {
+    background: #ffffff;
+    color: var(--color-primario-oscuro);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+}
+
+.boton-fantasma {
+    border-color: rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.boton-fantasma:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.boton-chico {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+/* Insignias de estado */
+.insignia {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.insignia::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.insignia-disponible    { background: var(--ok-fondo);      color: var(--ok); }
+.insignia-prestado      { background: var(--aviso-fondo);   color: var(--aviso); }
+.insignia-mantenimiento { background: var(--peligro-fondo); color: var(--peligro); }
+.insignia-vencido       { background: var(--peligro-fondo); color: var(--peligro); }
+.insignia-baja          { background: var(--neutro-fondo);  color: var(--neutro); }
+.insignia-info          { background: var(--color-primario-suave); color: var(--color-primario-oscuro); }
+
+.insignia-info::before {
+    display: none;
+}
+
+/* El punto de "vencido" late para llamar la atención */
+.insignia-vencido::before {
+    animation: pulso 1.6s ease-out infinite;
+}
+
+.leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+/* 6. Animaciones ----------------------------------------------------------------- */
+@keyframes subir {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes aparecer {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes flotar {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(60px, 40px, 0) scale(1.12); }
+}
+
+@keyframes degradado {
+    from { background-position: 0% 50%; }
+    to   { background-position: 100% 50%; }
+}
+
+@keyframes pulso {
+    0%   { box-shadow: 0 0 0 0 rgba(168, 42, 34, 0.55); }
+    100% { box-shadow: 0 0 0 0.55rem rgba(168, 42, 34, 0); }
+}
+
+/* Los bloques del contenido aparecen uno tras otro al cargar la página.
+   :where() mantiene baja la prioridad para que los componentes puedan cambiarlo. */
+:where(.contenido > *) {
+    animation: subir 0.6s ease both;
+}
+
+:where(.contenido > *:nth-child(2)) { animation-delay: 0.08s; }
+:where(.contenido > *:nth-child(3)) { animation-delay: 0.16s; }
+:where(.contenido > *:nth-child(4)) { animation-delay: 0.24s; }
+:where(.contenido > *:nth-child(5)) { animation-delay: 0.32s; }
+:where(.contenido > *:nth-child(n + 6)) { animation-delay: 0.4s; }
+
+.menu,
+.superior {
+    animation: aparecer 0.6s ease both;
+}
+
+/* 7. Pantallas pequeñas ------------------------------------------------------------ */
+@media (max-width: 1100px) {
+    :root {
+        --ancho-menu: 220px;
+    }
+}
+
+@media (max-width: 900px) {
+    .app {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr auto;
+        grid-template-areas:
+            "superior"
+            "contenido"
+            "pie";
+        gap: 0.75rem;
+        padding: 0.75rem;
+    }
+
+    .boton-menu {
+        display: flex;
+    }
+
+    .cortina {
+        display: block;
+    }
+
+    /* El menú se convierte en un cajón que entra desde la izquierda */
+    .menu {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 60;
+        width: min(84vw, 310px);
+        height: 100vh;
+        height: 100dvh;
+        border-radius: 0 22px 22px 0;
+        background: rgba(255, 255, 255, 0.97);
+        box-shadow: var(--sombra-fuerte);
+        transform: translateX(-105%);
+        transition: transform 0.35s ease;
+    }
+
+    .menu-toggle:checked ~ .app .menu {
+        transform: translateX(0);
+    }
+
+    .menu-toggle:checked ~ .app .cortina {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .superior-titulo {
+        display: none;
+    }
+
+    .superior {
+        padding: 0.5rem 0.75rem;
+    }
+
+    .usuario {
+        gap: 0.5rem;
+    }
+
+    .acciones .boton {
+        flex: 1 1 100%;
+    }
+}
+
+@media (max-width: 440px) {
+    .usuario-nombre {
+        display: none;
+    }
+}
+
+/* 8. Preferencia de menos movimiento ------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
