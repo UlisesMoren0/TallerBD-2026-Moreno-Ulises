@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Panel principal · Control de préstamos de equipo</title>
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/tablas.css">
+    <link rel="stylesheet" href="css/panel.css">
 </head>
 <body>
 
@@ -85,6 +87,108 @@
                 <a class="boton boton-fantasma" href="equipos.html">Ver equipos</a>
             </div>
         </section>
+
+        <section class="resumen" aria-label="Resumen del inventario">
+        <article class="tarjeta tarjeta-interactiva tarjeta-resumen resumen-ok">
+            <span class="resumen-icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg></span>
+            <div>
+                <p class="resumen-numero">5</p>
+                <p class="resumen-etiqueta">Equipos disponibles</p>
+            </div>
+            <a class="resumen-enlace" href="equipos.html">Ver equipos</a>
+        </article>
+        <article class="tarjeta tarjeta-interactiva tarjeta-resumen resumen-prestado">
+            <span class="resumen-icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg></span>
+            <div>
+                <p class="resumen-numero">3</p>
+                <p class="resumen-etiqueta">Equipos prestados</p>
+            </div>
+            <a class="resumen-enlace" href="prestamos.html">Ver préstamos activos</a>
+        </article>
+        <article class="tarjeta tarjeta-interactiva tarjeta-resumen resumen-mantenimiento">
+            <span class="resumen-icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7 7.3 20l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
+            <div>
+                <p class="resumen-numero">1</p>
+                <p class="resumen-etiqueta">En mantenimiento</p>
+            </div>
+            <a class="resumen-enlace" href="mantenimiento.html">Ver mantenimiento</a>
+        </article>
+        <article class="tarjeta tarjeta-interactiva tarjeta-resumen resumen-vencido">
+            <span class="resumen-icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <div>
+                <p class="resumen-numero">1</p>
+                <p class="resumen-etiqueta">Devoluciones vencidas</p>
+            </div>
+            <a class="resumen-enlace" href="prestamos.html#vencidos">Ver vencidos</a>
+        </article>
+        </section>
+
+        <div class="panel-columnas">
+            <section class="tarjeta">
+                <div class="tarjeta-encabezado">
+                    <h2>Últimos movimientos</h2>
+                    <a class="boton boton-secundario boton-chico" href="historial.html">Ver historial</a>
+                </div>
+                <div class="tabla-contenedor">
+                    <table class="tabla">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Movimiento</th>
+                                <th>Equipo</th>
+                                <th>Detalle</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td data-label="Fecha">20/11/2026 09:15</td>
+                            <td data-label="Movimiento"><span class="insignia insignia-prestado">Préstamo</span></td>
+                            <td data-label="Equipo"><span class="codigo">INV-0002</span><span class="texto-secundario">Laptop de préstamo 02</span></td>
+                            <td data-label="Detalle">Ana Karen Torres</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Fecha">19/11/2026 11:00</td>
+                            <td data-label="Movimiento"><span class="insignia insignia-prestado">Préstamo</span></td>
+                            <td data-label="Equipo"><span class="codigo">INV-0008</span><span class="texto-secundario">Multímetro digital</span></td>
+                            <td data-label="Detalle">Jorge Salinas Peña</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Fecha">19/11/2026 08:40</td>
+                            <td data-label="Movimiento"><span class="insignia insignia-disponible">Devolución</span></td>
+                            <td data-label="Equipo"><span class="codigo">INV-0001</span><span class="texto-secundario">Laptop de préstamo 01</span></td>
+                            <td data-label="Detalle">Carlos Mendoza Lara</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Fecha">18/11/2026 16:20</td>
+                            <td data-label="Movimiento"><span class="insignia insignia-mantenimiento">Mantenimiento</span></td>
+                            <td data-label="Equipo"><span class="codigo">INV-0003</span><span class="texto-secundario">Laptop de préstamo 03</span></td>
+                            <td data-label="Detalle">Falla de pantalla</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Fecha">12/11/2026 10:00</td>
+                            <td data-label="Movimiento"><span class="insignia insignia-prestado">Préstamo</span></td>
+                            <td data-label="Equipo"><span class="codigo">INV-0004</span><span class="texto-secundario">Proyector de sala</span></td>
+                            <td data-label="Detalle">Laura Hernández Ruiz</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="tarjeta">
+                <h2>Requiere atención</h2>
+                <div class="alerta alerta-peligro">
+                    <strong>1 devolución vencida</strong>
+                    <p>Proyector de sala (INV-0004) con Laura Hernández Ruiz. Debía regresar el 16/11/2026.</p>
+                    <a class="boton boton-peligro boton-chico" href="prestamos.html#vencidos">Ver vencidos</a>
+                </div>
+                <div class="alerta alerta-aviso">
+                    <strong>1 equipo fuera de servicio</strong>
+                    <p>Laptop de préstamo 03 (INV-0003) está en mantenimiento y no puede prestarse.</p>
+                    <a class="boton boton-secundario boton-chico" href="mantenimiento.html">Ver mantenimiento</a>
+                </div>
+            </section>
+        </div>
 
         <section class="tarjeta">
             <h2>Estados de los equipos</h2>

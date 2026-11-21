@@ -22,8 +22,8 @@ El diseño de la base de datos evita los problemas descritos en la solicitud: pr
 | Avance | Fecha límite | Contenido | Estado |
 |---|---|---|---|
 | Registro del repositorio | 13-nov | Repositorio privado y acceso del docente | Completo |
-| **DDL (este avance)** | **16-nov** | **Estructura, claves y relaciones + este README** | **Entregado** |
-| Frontend | 20-nov | HTML, CSS, JS, navegación y formularios | Pendiente |
+| DDL | 16-nov | Estructura, claves y relaciones + este README | Entregado |
+| **Frontend (este avance)** | **20-nov** | **HTML, CSS, JS, navegación y formularios** | **Entregado** |
 | Backend | 27-nov | PHP + MariaDB (SELECT, INSERT, UPDATE, DELETE, JOIN) | Pendiente |
 | Entrega final | 04-dic | Aplicación completa, `base_datos.sql` y manual PDF | Pendiente |
 
@@ -33,8 +33,23 @@ El diseño de la base de datos evita los problemas descritos en la solicitud: pr
 .
 ├── README.md
 ├── .gitignore
-└── database/
-    └── 01_ddl_estructura.sql    # Estructura de la base de datos (DDL)
+├── database/
+│   └── 01_ddl_estructura.sql    # Estructura de la base de datos (DDL)
+└── app/                         # Frontend (HTML, CSS y JavaScript)
+    ├── login.html               # Inicio de sesión
+    ├── index.html               # Panel principal
+    ├── equipos.html             # Listado de equipos
+    ├── equipo-form.html         # Alta / edición de equipo
+    ├── solicitantes.html        # Listado de solicitantes
+    ├── solicitante-form.html    # Alta / edición de solicitante
+    ├── prestamo-form.html       # Registro de préstamo
+    ├── prestamos.html           # Préstamos activos y vencidos
+    ├── devolucion-form.html     # Registro de devolución
+    ├── historial.html           # Historial por persona o por equipo
+    ├── mantenimiento.html       # Equipos en mantenimiento
+    ├── usuarios.html            # Usuarios del sistema (administradores)
+    ├── css/                     # Hojas de estilo (una por tipo de pantalla)
+    └── js/                      # Scripts de validación, filtros y pestañas
 ```
 
 ## 4. Modelo de datos
@@ -173,6 +188,58 @@ El script se puede ejecutar varias veces: elimina y recrea las tablas del sistem
 
 Probado en MariaDB (InnoDB, `utf8mb4`).
 
-## 7. Seguridad
+## 7. Frontend de la aplicación
+
+El frontend está hecho solo con **HTML, CSS y JavaScript**, sin librerías ni recursos de internet, para que funcione igual en el servidor del laboratorio. En este avance **no hay conexión a la base de datos**: los datos que se ven son de ejemplo y los formularios solo validan lo capturado. En el avance de backend las páginas pasarán a `.php` y se conectarán a MariaDB.
+
+### Cómo verlo
+
+Abrir `app/login.html` (o `app/index.html`) en cualquier navegador. No requiere servidor. En la pantalla de inicio de sesión basta con escribir cualquier usuario y contraseña para entrar.
+
+### Pantallas y operaciones previstas
+
+| Pantalla | Qué muestra | Operación prevista con la base de datos |
+|---|---|---|
+| `login.html` | Formulario de acceso | `SELECT` en `usuarios` y verificación del hash de la contraseña |
+| `index.html` | Resumen (disponibles, prestados, mantenimiento, vencidos), últimos movimientos y alertas | `SELECT` con `COUNT` / `GROUP BY` y `JOIN` |
+| `equipos.html` | Tabla con búsqueda y filtros por estado y categoría | `SELECT` con `JOIN` a `categorias`; `UPDATE` de estado a `BAJA` |
+| `equipo-form.html` | Alta y edición de equipo | `INSERT` / `UPDATE` en `equipos` |
+| `solicitantes.html` | Tabla con búsqueda y filtro por departamento | `SELECT` con `JOIN` a `departamentos`; `DELETE` solo si nunca tuvo préstamos, si no `UPDATE` de `activo` |
+| `solicitante-form.html` | Alta y edición de solicitante | `INSERT` / `UPDATE` en `solicitantes` |
+| `prestamo-form.html` | Registro de préstamo (solo equipos disponibles) | `INSERT` en `prestamos` y `UPDATE` del estado del equipo, en una transacción |
+| `prestamos.html` | Pestañas de préstamos activos y vencidos | `SELECT` con `JOIN` a equipos, solicitantes y usuarios; vencido = fecha prevista anterior a la actual |
+| `devolucion-form.html` | Registro de devolución y condición del equipo | `INSERT` en `devoluciones`, `UPDATE` de `prestamos` y de `equipos`, en una transacción |
+| `historial.html` | Historial por persona o por equipo | `SELECT` con `JOIN` de las tablas relacionadas |
+| `mantenimiento.html` | Equipos en mantenimiento y alta de uno nuevo | `INSERT` / `UPDATE` en `mantenimientos` y cambio de estado del equipo |
+| `usuarios.html` | Usuarios, roles y alta de usuario | `SELECT` / `INSERT` / `UPDATE` en `usuarios` (solo guarda el hash) |
+
+Los nombres de los campos de los formularios (`num_inventario`, `id_categoria`, `fecha_prevista_devolucion`, etc.) coinciden con las columnas de la base de datos, para conectarlos después sin renombrar nada.
+
+### Organización de estilos y scripts
+
+| Archivo | Para qué sirve |
+|---|---|
+| `css/styles.css` | Variables de color, estructura general, menú lateral, botones e insignias de estado |
+| `css/tablas.css` | Tablas, barra de búsqueda y filtros |
+| `css/panel.css` | Tarjetas de resumen y alertas del panel principal |
+| `css/formularios.css` | Formularios, mensajes de error y avisos |
+| `css/login.css` | Pantalla de inicio de sesión |
+| `css/pestanas.css` | Pestañas de préstamos e historial |
+| `js/validacion.js` | Validación de formularios (campos obligatorios y regla de fechas), fecha actual automática y avisos |
+| `js/filtros.js` | Búsqueda y filtros de las tablas, con contador de resultados |
+| `js/pestanas.js` | Cambio de pestañas con clic o teclado |
+
+### Diseño adaptable
+
+- En pantallas angostas el menú lateral se convierte en un panel que se abre con el botón de hamburguesa (sin JavaScript).
+- Las tablas se muestran como tarjetas en celulares, con el nombre de cada dato junto a su valor.
+- Se probó sin desbordes horizontales desde 320 px hasta 1440 px.
+- Las animaciones se desactivan automáticamente si el sistema del usuario tiene activada la opción de reducir movimiento.
+
+### Validaciones
+
+La validación en el navegador solo ayuda a quien captura. Cuando exista el backend, **PHP volverá a validar todo** (campos obligatorios, fechas, equipo disponible) y usará consultas preparadas.
+
+## 8. Seguridad
 
 Este repositorio **no contiene contraseñas, tokens ni credenciales** de la máquina virtual o del servidor de laboratorio. Los archivos de configuración con credenciales (por ejemplo `config.php` o `.env`) están excluidos mediante `.gitignore`; la aplicación incluirá más adelante un archivo de ejemplo sin datos reales.

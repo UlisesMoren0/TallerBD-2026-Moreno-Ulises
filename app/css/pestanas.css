@@ -1,0 +1,52 @@
+/* =============================================================================
+   Pestañas
+   Se usan en "Activos y vencidos" y en "Historial".
+   ========================================================================== */
+
+.pestanas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+    padding: 0.35rem;
+    border-radius: 14px;
+    background: var(--color-primario-suave);
+}
+
+.pestana {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-primario-oscuro);
+    cursor: pointer;
+    transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.pestana:hover {
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.pestana[aria-selected="true"] {
+    background: #ffffff;
+    box-shadow: 0 4px 12px rgba(11, 90, 150, 0.15);
+}
+
+.panel-pestana {
+    animation: subir 0.4s ease both;
+}
+
+@media (max-width: 600px) {
+    .pestanas {
+        flex-direction: column;
+    }
+
+    .pestana {
+        justify-content: center;
+    }
+}

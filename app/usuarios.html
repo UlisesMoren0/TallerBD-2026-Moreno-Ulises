@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Usuarios del sistema · Control de préstamos de equipo</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/tablas.css">
+    <link rel="stylesheet" href="css/formularios.css">
+    <script src="js/validacion.js" defer></script>
+</head>
+<body>
+
+<!-- Fondo decorativo animado -->
+<div class="fondo-cielo" aria-hidden="true">
+    <span class="nube nube-1"></span>
+    <span class="nube nube-2"></span>
+    <span class="nube nube-3"></span>
+</div>
+
+<!-- Casilla que abre y cierra el menú en pantallas pequeñas (solo CSS) -->
+<input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Mostrar u ocultar el menú">
+
+<div class="app">
+
+    <label for="menu-toggle" class="cortina" aria-hidden="true"></label>
+
+    <!-- Menú lateral -->
+    <aside class="menu">
+        <a class="marca" href="index.html">
+            <span class="marca-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9.5H7z"/>
+                    <path d="M9.5 13.5l2 2 3.5-4"/>
+                </svg>
+            </span>
+            <span class="marca-texto">
+                <strong>Control de préstamos</strong>
+                <small>Equipo tecnológico</small>
+            </span>
+        </a>
+
+        <nav aria-label="Menú principal">
+            <p class="menu-titulo">General</p>
+            <a class="enlace" href="index.html">Panel principal</a>
+
+            <p class="menu-titulo">Inventario</p>
+            <a class="enlace" href="equipos.html">Equipos</a>
+            <a class="enlace" href="mantenimiento.html">Mantenimiento</a>
+
+            <p class="menu-titulo">Préstamos</p>
+            <a class="enlace" href="prestamo-form.html">Nuevo préstamo</a>
+            <a class="enlace" href="prestamos.html">Activos y vencidos</a>
+            <a class="enlace" href="devolucion-form.html">Registrar devolución</a>
+            <a class="enlace" href="historial.html">Historial</a>
+
+            <p class="menu-titulo">Personas</p>
+            <a class="enlace" href="solicitantes.html">Solicitantes</a>
+            <a class="enlace" href="usuarios.html" aria-current="page">Usuarios del sistema</a>
+        </nav>
+    </aside>
+
+    <!-- Cabecera -->
+    <header class="superior">
+        <div class="superior-izquierda">
+            <label for="menu-toggle" class="boton-menu" aria-hidden="true">
+                <span></span><span></span><span></span>
+            </label>
+            <div class="superior-titulo">Departamento de Soporte y Servicios Tecnológicos</div>
+        </div>
+        <div class="usuario">
+            <span class="usuario-avatar" aria-hidden="true">UE</span>
+            <span class="usuario-nombre">Usuario de ejemplo</span>
+            <span class="insignia insignia-info">Administrador</span>
+            <a class="boton boton-secundario boton-chico" href="login.html">Cerrar sesión</a>
+        </div>
+    </header>
+
+    <!-- Contenido -->
+    <main class="contenido">
+        <div class="encabezado-pagina">
+            <h1>Usuarios del sistema</h1>
+            <p>Personas que usan la aplicación y qué pueden hacer en ella. Solo disponible para administradores.</p>
+        </div>
+
+        <div class="formulario-layout">
+            <section class="tarjeta">
+                <div class="tarjeta-encabezado">
+                    <h2>Usuarios registrados</h2>
+                </div>
+                <div class="tabla-contenedor">
+                    <table class="tabla">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Usuario</th>
+                                <th>Rol</th>
+                                <th>Estado</th>
+                                <th class="columna-acciones">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-label="Nombre">Usuario de ejemplo</td>
+                                <td data-label="Usuario"><span class="codigo">uejemplo</span></td>
+                                <td data-label="Rol"><span class="insignia insignia-info">Administrador</span></td>
+                                <td data-label="Estado"><span class="insignia insignia-disponible">Activo</span></td>
+                                <td class="columna-acciones" data-label="Acciones"><div class="acciones-fila"><a class="boton boton-secundario boton-chico" href="usuarios.html">Editar</a></div></td>
+                            </tr>
+                            <tr>
+                                <td data-label="Nombre">Rosa Martínez</td>
+                                <td data-label="Usuario"><span class="codigo">rmartinez</span></td>
+                                <td data-label="Rol"><span class="insignia insignia-info">Administrador</span></td>
+                                <td data-label="Estado"><span class="insignia insignia-disponible">Activo</span></td>
+                                <td class="columna-acciones" data-label="Acciones"><div class="acciones-fila"><a class="boton boton-secundario boton-chico" href="usuarios.html">Editar</a></div></td>
+                            </tr>
+                            <tr>
+                                <td data-label="Nombre">Pedro Vega</td>
+                                <td data-label="Usuario"><span class="codigo">pvega</span></td>
+                                <td data-label="Rol"><span class="insignia insignia-info">Consulta</span></td>
+                                <td data-label="Estado"><span class="insignia insignia-disponible">Activo</span></td>
+                                <td class="columna-acciones" data-label="Acciones"><div class="acciones-fila"><a class="boton boton-secundario boton-chico" href="usuarios.html">Editar</a></div></td>
+                            </tr>
+                            <tr>
+                                <td data-label="Nombre">Elena Ríos</td>
+                                <td data-label="Usuario"><span class="codigo">erios</span></td>
+                                <td data-label="Rol"><span class="insignia insignia-info">Consulta</span></td>
+                                <td data-label="Estado"><span class="insignia insignia-baja">Inactivo</span></td>
+                                <td class="columna-acciones" data-label="Acciones"><div class="acciones-fila"><a class="boton boton-secundario boton-chico" href="usuarios.html">Editar</a></div></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="tarjeta">
+                <h2>Nuevo usuario</h2>
+                <form class="formulario formulario-una-columna" data-demo data-mensaje="Usuario válido. Se guardará en la base de datos en el avance de backend." novalidate>
+                    <div class="campo">
+                        <label for="nombre_completo">Nombre completo <span class="obligatorio">*</span></label>
+                        <input type="text" id="nombre_completo" name="nombre_completo" maxlength="100" required>
+                    </div>
+                    <div class="campo">
+                        <label for="nombre_usuario">Usuario <span class="obligatorio">*</span></label>
+                        <input type="text" id="nombre_usuario" name="nombre_usuario" maxlength="30" autocomplete="off" required>
+                    </div>
+                    <div class="campo">
+                        <label for="password">Contraseña <span class="obligatorio">*</span></label>
+                        <input type="password" id="password" name="password" minlength="8" autocomplete="new-password" required>
+                        <p class="ayuda">Mínimo 8 caracteres. Se guarda cifrada, nunca en texto plano.</p>
+                    </div>
+                    <div class="campo">
+                        <label for="rol">Rol <span class="obligatorio">*</span></label>
+                        <select id="rol" name="rol" required>
+                            <option value="">Selecciona un rol</option>
+                            <option value="ADMINISTRADOR">Administrador</option>
+                            <option value="CONSULTA">Consulta</option>
+                        </select>
+                    </div>
+                    <div class="acciones-formulario">
+                        <button class="boton boton-primario" type="submit">Crear usuario</button>
+                    </div>
+                </form>
+                <div class="nota">
+                    <h3>Roles</h3>
+                    <ul>
+                        <li><strong>Administrador:</strong> registra y modifica equipos, solicitantes, préstamos y devoluciones.</li>
+                        <li><strong>Consulta:</strong> solo puede ver la información.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Pie -->
+    <footer class="pie">
+        Taller de Bases de Datos · Proyecto Integrador 2026
+    </footer>
+
+</div>
+</body>
+</html>

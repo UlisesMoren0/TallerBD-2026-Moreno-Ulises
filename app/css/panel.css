@@ -1,0 +1,139 @@
+/* =============================================================================
+   Panel principal
+   - Tarjetas de resumen con icono
+   - Columnas del panel (últimos movimientos y alertas)
+   ========================================================================== */
+
+/* Tarjetas de resumen */
+.resumen {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.tarjeta-resumen {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.25rem 1rem;
+}
+
+.resumen-icono {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    transition: transform 0.3s ease;
+}
+
+.tarjeta-resumen:hover .resumen-icono {
+    transform: scale(1.1) rotate(-6deg);
+}
+
+.resumen-numero {
+    margin: 0;
+    font-size: 2.1rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--texto);
+}
+
+.resumen-etiqueta {
+    margin: 0.2rem 0 0;
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+}
+
+.resumen-enlace {
+    grid-column: 1 / -1;
+    margin-top: 0.7rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.resumen-enlace::after {
+    content: "→";
+    display: inline-block;
+    margin-left: 0.35rem;
+    transition: transform 0.2s ease;
+}
+
+.resumen-enlace:hover::after {
+    transform: translateX(4px);
+}
+
+.resumen-ok .resumen-icono {
+    background: var(--ok-fondo);
+    color: var(--ok);
+}
+
+.resumen-prestado .resumen-icono {
+    background: var(--aviso-fondo);
+    color: var(--aviso);
+}
+
+.resumen-mantenimiento .resumen-icono {
+    background: var(--neutro-fondo);
+    color: var(--neutro);
+}
+
+.resumen-vencido .resumen-icono {
+    background: var(--peligro-fondo);
+    color: var(--peligro);
+}
+
+/* Columnas del panel */
+.panel-columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+}
+
+/* Alertas */
+.alerta {
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+}
+
+.alerta + .alerta {
+    margin-top: 0.75rem;
+}
+
+.alerta strong {
+    display: block;
+}
+
+.alerta p {
+    margin: 0.15rem 0 0.6rem;
+    font-size: 0.9rem;
+}
+
+.alerta-peligro {
+    background: var(--peligro-fondo);
+    color: #6f1d18;
+}
+
+.alerta-aviso {
+    background: var(--aviso-fondo);
+    color: #5e3d00;
+}
+
+/* Pantallas pequeñas */
+@media (max-width: 1100px) {
+    .resumen {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .panel-columnas {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .resumen {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
