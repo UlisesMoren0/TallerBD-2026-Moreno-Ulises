@@ -774,3 +774,33 @@ textarea:focus-visible {
         scroll-behavior: auto !important;
     }
 }
+
+/* Mensajes del servidor (guardado, errores) */
+.mensaje {
+    margin-bottom: 1.25rem;
+    padding: 0.85rem 1.1rem;
+    border-radius: 14px;
+    font-weight: 600;
+}
+
+.mensaje ul {
+    margin: 0.35rem 0 0;
+    padding-left: 1.2rem;
+    font-weight: 400;
+}
+
+.mensaje-exito {
+    background: var(--ok-fondo);
+    color: var(--ok);
+}
+
+.mensaje-error {
+    background: var(--peligro-fondo);
+    color: var(--peligro-oscuro);
+}
+
+/* Botones que envían un form pequeño dentro de una tabla */
+.form-en-linea {
+    display: inline;
+    margin: 0;
+}

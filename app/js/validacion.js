@@ -1,37 +1,10 @@
-/* =============================================================================
-   Validación básica de formularios
-
-   Los formularios con el atributo data-demo se validan en el navegador.
-   Como todavía no hay backend, en lugar de enviarse muestran un aviso.
-
-   Atributos que reconoce:
-     data-demo               activa esta validación en el formulario
-     data-destino="x.html"   al ser válido, abre esa página (por ejemplo, el login)
-     data-mensaje="texto"    texto del aviso cuando el formulario es válido
-     data-ahora              en un campo datetime-local, lo rellena con la fecha y hora actual
-     data-aviso="texto"      en un botón, muestra ese aviso al hacer clic
-   ========================================================================== */
+// Validación en el navegador. Solo ayuda a quien captura: PHP vuelve a validar todo.
+// data-validar en un form = se revisa antes de enviarse
+// data-confirmar="texto" en un form = pide confirmación (bajas y eliminaciones)
+// data-ahora en un datetime-local = se llena con la fecha y hora actual
 (function () {
     'use strict';
 
-    /* ---- Aviso temporal en la esquina ---- */
-    function mostrarAviso(texto) {
-        var aviso = document.querySelector('.aviso');
-        if (!aviso) {
-            aviso = document.createElement('div');
-            aviso.className = 'aviso';
-            aviso.setAttribute('role', 'status');
-            document.body.appendChild(aviso);
-        }
-        aviso.textContent = texto;
-        aviso.hidden = false;
-        clearTimeout(aviso.temporizador);
-        aviso.temporizador = setTimeout(function () {
-            aviso.hidden = true;
-        }, 5000);
-    }
-
-    /* ---- Mensajes de error junto a cada campo ---- */
     function mostrarError(control, mensaje) {
         var campo = control.closest('.campo');
         if (!campo) { return; }
@@ -55,12 +28,12 @@
         control.removeAttribute('aria-describedby');
     }
 
-    /* ---- Regla de negocio: la devolución prevista no puede ser anterior al préstamo ---- */
+    // La devolución prevista no puede ser antes del préstamo
     function validarFechas(formulario) {
         var inicio = formulario.querySelector('[name="fecha_prestamo"]');
         var fin = formulario.querySelector('[name="fecha_prevista_devolucion"]');
         if (!inicio || !fin) { return; }
-        // El formato de datetime-local (AAAA-MM-DDThh:mm) se puede comparar como texto
+        // AAAA-MM-DDThh:mm se puede comparar como texto
         if (inicio.value && fin.value && fin.value < inicio.value) {
             fin.setCustomValidity('La fecha prevista de devolución no puede ser anterior a la fecha del préstamo.');
         } else {
@@ -68,7 +41,6 @@
         }
     }
 
-    /* ---- Fecha y hora actual en los campos marcados con data-ahora ---- */
     function rellenarFechaActual() {
         document.querySelectorAll('input[data-ahora]').forEach(function (campo) {
             if (campo.value) { return; }
@@ -78,12 +50,8 @@
         });
     }
 
-    /* ---- Validación al enviar ---- */
     function iniciarFormulario(formulario) {
-        formulario.setAttribute('novalidate', '');
-
         formulario.addEventListener('submit', function (evento) {
-            evento.preventDefault();
             validarFechas(formulario);
 
             var primerInvalido = null;
@@ -96,19 +64,13 @@
                 }
             });
 
+            // si algo está mal no se envía; si todo está bien el form sigue su camino a PHP
             if (primerInvalido) {
+                evento.preventDefault();
                 primerInvalido.focus();
-                return;
             }
-            if (formulario.dataset.destino) {
-                window.location.href = formulario.dataset.destino;
-                return;
-            }
-            mostrarAviso(formulario.dataset.mensaje ||
-                'Formulario válido. Todavía no está conectado a la base de datos.');
         });
 
-        // Quita el error en cuanto el campo vuelve a ser válido
         formulario.addEventListener('input', function (evento) {
             validarFechas(formulario);
             if (evento.target.checkValidity && evento.target.checkValidity()) {
@@ -117,12 +79,15 @@
         });
     }
 
-    document.querySelectorAll('form[data-demo]').forEach(iniciarFormulario);
-    rellenarFechaActual();
+    document.querySelectorAll('form[data-validar]').forEach(iniciarFormulario);
 
-    document.querySelectorAll('[data-aviso]').forEach(function (boton) {
-        boton.addEventListener('click', function () {
-            mostrarAviso(boton.dataset.aviso);
+    document.querySelectorAll('form[data-confirmar]').forEach(function (formulario) {
+        formulario.addEventListener('submit', function (evento) {
+            if (!window.confirm(formulario.dataset.confirmar)) {
+                evento.preventDefault();
+            }
         });
     });
+
+    rellenarFechaActual();
 })();

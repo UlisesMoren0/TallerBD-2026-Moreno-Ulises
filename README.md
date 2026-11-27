@@ -23,8 +23,8 @@ El diseño de la base de datos evita los problemas descritos en la solicitud: pr
 |---|---|---|---|
 | Registro del repositorio | 13-nov | Repositorio privado y acceso del docente | Completo |
 | DDL | 16-nov | Estructura, claves y relaciones + este README | Entregado |
-| **Frontend (este avance)** | **20-nov** | **HTML, CSS, JS, navegación y formularios** | **Entregado** |
-| Backend | 27-nov | PHP + MariaDB (SELECT, INSERT, UPDATE, DELETE, JOIN) | Pendiente |
+| Frontend | 20-nov | HTML, CSS, JS, navegación y formularios | Entregado |
+| **Backend (este avance)** | **27-nov** | **PHP + MariaDB (SELECT, INSERT, UPDATE, DELETE, JOIN)** | **Entregado** |
 | Entrega final | 04-dic | Aplicación completa, `base_datos.sql` y manual PDF | Pendiente |
 
 ## 3. Estructura del repositorio
@@ -34,20 +34,24 @@ El diseño de la base de datos evita los problemas descritos en la solicitud: pr
 ├── README.md
 ├── .gitignore
 ├── database/
-│   └── 01_ddl_estructura.sql    # Estructura de la base de datos (DDL)
-└── app/                         # Frontend (HTML, CSS y JavaScript)
-    ├── login.html               # Inicio de sesión
-    ├── index.html               # Panel principal
-    ├── equipos.html             # Listado de equipos
-    ├── equipo-form.html         # Alta / edición de equipo
-    ├── solicitantes.html        # Listado de solicitantes
-    ├── solicitante-form.html    # Alta / edición de solicitante
-    ├── prestamo-form.html       # Registro de préstamo
-    ├── prestamos.html           # Préstamos activos y vencidos
-    ├── devolucion-form.html     # Registro de devolución
-    ├── historial.html           # Historial por persona o por equipo
-    ├── mantenimiento.html       # Equipos en mantenimiento
-    ├── usuarios.html            # Usuarios del sistema (administradores)
+│   ├── 01_ddl_estructura.sql    # Estructura de la base de datos (DDL)
+│   ├── 02_datos_prueba.sql      # Datos de prueba
+│   └── 03_consultas.sql         # Consultas que pide la solicitud
+└── app/                         # Aplicación web (PHP 8)
+    ├── config.ejemplo.php       # Plantilla de conexión (se copia como config.php)
+    ├── includes/                # Conexión, sesión, funciones, encabezado y pie
+    ├── login.php / logout.php   # Inicio y cierre de sesión
+    ├── index.php                # Panel principal
+    ├── equipos.php              # Listado de equipos y baja
+    ├── equipo-form.php          # Alta / edición de equipo
+    ├── solicitantes.php         # Listado de solicitantes y eliminación
+    ├── solicitante-form.php     # Alta / edición de solicitante
+    ├── prestamo-form.php        # Registro de préstamo
+    ├── prestamos.php            # Préstamos activos y vencidos
+    ├── devolucion-form.php      # Registro de devolución
+    ├── historial.php            # Historial por persona o por equipo
+    ├── mantenimiento.php        # Equipos en mantenimiento
+    ├── usuarios.php             # Usuarios del sistema (administradores)
     ├── css/                     # Hojas de estilo (una por tipo de pantalla)
     └── js/                      # Scripts de validación, filtros y pestañas
 ```
@@ -190,28 +194,32 @@ Probado en MariaDB (InnoDB, `utf8mb4`).
 
 ## 7. Frontend de la aplicación
 
-El frontend está hecho solo con **HTML, CSS y JavaScript**, sin librerías ni recursos de internet, para que funcione igual en el servidor del laboratorio. En este avance **no hay conexión a la base de datos**: los datos que se ven son de ejemplo y los formularios solo validan lo capturado. En el avance de backend las páginas pasarán a `.php` y se conectarán a MariaDB.
+El frontend está hecho solo con **HTML, CSS y JavaScript**, sin librerías ni recursos de internet, para que funcione igual en el servidor del laboratorio. Desde el avance de backend las páginas son `.php` y toman los datos de MariaDB.
 
-### Cómo verlo
+### Cómo ejecutarlo
 
-Abrir `app/login.html` (o `app/index.html`) en cualquier navegador. No requiere servidor. En la pantalla de inicio de sesión basta con escribir cualquier usuario y contraseña para entrar.
+1. Crear la estructura y cargar los datos de prueba:
+   `mariadb -u <usuario> -p <base> < database/01_ddl_estructura.sql` y luego `02_datos_prueba.sql`.
+2. Copiar `app/config.ejemplo.php` como `app/config.php` y poner los datos de conexión.
+3. Publicar la carpeta `app/` en Apache y abrir `login.php`.
+4. Usuarios de prueba: `admin` (administrador) y `consulta` (solo consulta), contraseña `Prueba2026`.
 
 ### Pantallas y operaciones previstas
 
-| Pantalla | Qué muestra | Operación prevista con la base de datos |
+| Pantalla | Qué muestra | Operación con la base de datos |
 |---|---|---|
-| `login.html` | Formulario de acceso | `SELECT` en `usuarios` y verificación del hash de la contraseña |
-| `index.html` | Resumen (disponibles, prestados, mantenimiento, vencidos), últimos movimientos y alertas | `SELECT` con `COUNT` / `GROUP BY` y `JOIN` |
-| `equipos.html` | Tabla con búsqueda y filtros por estado y categoría | `SELECT` con `JOIN` a `categorias`; `UPDATE` de estado a `BAJA` |
-| `equipo-form.html` | Alta y edición de equipo | `INSERT` / `UPDATE` en `equipos` |
-| `solicitantes.html` | Tabla con búsqueda y filtro por departamento | `SELECT` con `JOIN` a `departamentos`; `DELETE` solo si nunca tuvo préstamos, si no `UPDATE` de `activo` |
-| `solicitante-form.html` | Alta y edición de solicitante | `INSERT` / `UPDATE` en `solicitantes` |
-| `prestamo-form.html` | Registro de préstamo (solo equipos disponibles) | `INSERT` en `prestamos` y `UPDATE` del estado del equipo, en una transacción |
-| `prestamos.html` | Pestañas de préstamos activos y vencidos | `SELECT` con `JOIN` a equipos, solicitantes y usuarios; vencido = fecha prevista anterior a la actual |
-| `devolucion-form.html` | Registro de devolución y condición del equipo | `INSERT` en `devoluciones`, `UPDATE` de `prestamos` y de `equipos`, en una transacción |
-| `historial.html` | Historial por persona o por equipo | `SELECT` con `JOIN` de las tablas relacionadas |
-| `mantenimiento.html` | Equipos en mantenimiento y alta de uno nuevo | `INSERT` / `UPDATE` en `mantenimientos` y cambio de estado del equipo |
-| `usuarios.html` | Usuarios, roles y alta de usuario | `SELECT` / `INSERT` / `UPDATE` en `usuarios` (solo guarda el hash) |
+| `login.php` | Formulario de acceso | `SELECT` en `usuarios` y verificación del hash de la contraseña |
+| `index.php` | Resumen (disponibles, prestados, mantenimiento, vencidos), últimos movimientos y alertas | `SELECT` con `COUNT` / `GROUP BY` y `JOIN` |
+| `equipos.php` | Tabla con búsqueda y filtros por estado y categoría | `SELECT` con `JOIN` a `categorias`; `UPDATE` de estado a `BAJA` |
+| `equipo-form.php` | Alta y edición de equipo | `INSERT` / `UPDATE` en `equipos` |
+| `solicitantes.php` | Tabla con búsqueda y filtro por departamento | `SELECT` con `JOIN` a `departamentos`; `DELETE` solo si nunca tuvo préstamos, si no `UPDATE` de `activo` |
+| `solicitante-form.php` | Alta y edición de solicitante | `INSERT` / `UPDATE` en `solicitantes` |
+| `prestamo-form.php` | Registro de préstamo (solo equipos disponibles) | `INSERT` en `prestamos` y `UPDATE` del estado del equipo, en una transacción |
+| `prestamos.php` | Pestañas de préstamos activos y vencidos | `SELECT` con `JOIN` a equipos, solicitantes y usuarios; vencido = fecha prevista anterior a la actual |
+| `devolucion-form.php` | Registro de devolución y condición del equipo | `INSERT` en `devoluciones`, `UPDATE` de `prestamos` y de `equipos`, en una transacción |
+| `historial.php` | Historial por persona o por equipo | `SELECT` con `JOIN` de las tablas relacionadas |
+| `mantenimiento.php` | Equipos en mantenimiento y alta de uno nuevo | `INSERT` / `UPDATE` en `mantenimientos` y cambio de estado del equipo |
+| `usuarios.php` | Usuarios, roles y alta de usuario | `SELECT` / `INSERT` / `UPDATE` en `usuarios` (solo guarda el hash) |
 
 Los nombres de los campos de los formularios (`num_inventario`, `id_categoria`, `fecha_prevista_devolucion`, etc.) coinciden con las columnas de la base de datos, para conectarlos después sin renombrar nada.
 
@@ -238,8 +246,8 @@ Los nombres de los campos de los formularios (`num_inventario`, `id_categoria`, 
 
 ### Validaciones
 
-La validación en el navegador solo ayuda a quien captura. Cuando exista el backend, **PHP volverá a validar todo** (campos obligatorios, fechas, equipo disponible) y usará consultas preparadas.
+La validación en el navegador solo ayuda a quien captura. **PHP vuelve a validar todo** (campos obligatorios, fechas, equipo disponible) y usa consultas preparadas.
 
 ## 8. Seguridad
 
-Este repositorio **no contiene contraseñas, tokens ni credenciales** de la máquina virtual o del servidor de laboratorio. Los archivos de configuración con credenciales (por ejemplo `config.php` o `.env`) están excluidos mediante `.gitignore`; la aplicación incluirá más adelante un archivo de ejemplo sin datos reales.
+Este repositorio **no contiene contraseñas, tokens ni credenciales** de la máquina virtual o del servidor de laboratorio. Los archivos de configuración con credenciales (por ejemplo `config.php` o `.env`) están excluidos mediante `.gitignore`. Se incluye `app/config.ejemplo.php` sin datos reales.
