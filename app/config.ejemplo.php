@@ -8,5 +8,10 @@ define('DB_NOMBRE', 'db_inventario');
 define('DB_USUARIO', 'usuario_de_la_base');
 define('DB_PASSWORD', 'contraseña_de_la_base');
 
+// Opcional: usuario de MariaDB de solo lectura para quien entra con rol Consulta.
+// Si se deja vacío, todos usan el usuario de arriba.
+define('DB_USUARIO_CONSULTA', '');
+define('DB_PASSWORD_CONSULTA', '');
+
 // true mientras desarrollas; false en el servidor de la evaluación
 define('MOSTRAR_ERRORES', true);

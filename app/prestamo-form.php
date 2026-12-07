@@ -32,64 +32,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errores) {
-        // Situación 2: el INSERT y el UPDATE se guardan juntos o no se guarda nada
-        $pdo->beginTransaction();
+        // Todo el préstamo lo hace el procedimiento almacenado en una transacción:
+        // bloquea el equipo (FOR UPDATE), revisa que esté DISPONIBLE, inserta y cambia el estado.
+        // @id_prestamo es una variable de MariaDB que recibe el parámetro OUT.
         try {
-            // Situación 1: FOR UPDATE bloquea la fila del equipo hasta el COMMIT.
-            // Si otro encargado intenta prestar el mismo equipo, espera y luego lo ve PRESTADO.
-            $consulta = $pdo->prepare('SELECT estado FROM equipos WHERE id_equipo = :id FOR UPDATE');
-            $consulta->execute(['id' => $prestamo['id_equipo']]);
-            $estado = $consulta->fetchColumn();
+            $llamada = $pdo->prepare(
+                'CALL sp_registrar_prestamo(:id_equipo, :id_solicitante, :id_usuario,
+                                            :fecha_prestamo, :fecha_prevista, :observaciones, @id_prestamo)'
+            );
+            $llamada->execute([
+                'id_equipo'      => $prestamo['id_equipo'],
+                'id_solicitante' => $prestamo['id_solicitante'],
+                'id_usuario'     => usuario_actual()['id'], // quién registró la entrega
+                'fecha_prestamo' => $fechaPrestamo,
+                'fecha_prevista' => $fechaPrevista,
+                'observaciones'  => $prestamo['observaciones'] === '' ? null : $prestamo['observaciones'],
+            ]);
+            $llamada->closeCursor();
+            $idPrestamo = $pdo->query('SELECT @id_prestamo')->fetchColumn();
 
-            $consulta = $pdo->prepare('SELECT activo FROM solicitantes WHERE id_solicitante = :id');
-            $consulta->execute(['id' => $prestamo['id_solicitante']]);
-            $solicitanteActivo = $consulta->fetchColumn();
-
-            // Situación 3: solo se presta lo que está DISPONIBLE
-            if ($estado === false) {
-                $errores[] = 'El equipo no existe.';
-            } elseif ($estado === 'PRESTADO') {
-                $errores[] = 'Ese equipo ya está prestado. Primero hay que registrar su devolución.';
-            } elseif ($estado === 'MANTENIMIENTO') {
-                $errores[] = 'Ese equipo está en mantenimiento y no se puede prestar.';
-            } elseif ($estado === 'BAJA') {
-                $errores[] = 'Ese equipo está dado de baja.';
-            }
-            if ((string) $solicitanteActivo !== '1') {
-                $errores[] = 'El solicitante no existe o está inactivo.';
-            }
-
-            if ($errores) {
-                $pdo->rollBack();
-            } else {
-                $insertar = $pdo->prepare(
-                    'INSERT INTO prestamos (id_equipo, id_solicitante, id_usuario_entrega,
-                                            fecha_prestamo, fecha_prevista_devolucion, observaciones)
-                     VALUES (:id_equipo, :id_solicitante, :id_usuario, :fecha_prestamo, :fecha_prevista, :observaciones)'
-                );
-                $insertar->execute([
-                    'id_equipo'      => $prestamo['id_equipo'],
-                    'id_solicitante' => $prestamo['id_solicitante'],
-                    'id_usuario'     => usuario_actual()['id'], // quién registró la entrega
-                    'fecha_prestamo' => $fechaPrestamo,
-                    'fecha_prevista' => $fechaPrevista,
-                    'observaciones'  => $prestamo['observaciones'] === '' ? null : $prestamo['observaciones'],
-                ]);
-                $idPrestamo = $pdo->lastInsertId();
-
-                $pdo->prepare("UPDATE equipos SET estado = 'PRESTADO' WHERE id_equipo = :id")
-                    ->execute(['id' => $prestamo['id_equipo']]);
-
-                $pdo->commit();
-                mensaje('exito', 'Préstamo #' . $idPrestamo . ' registrado. El equipo ya aparece como prestado.');
-                redirigir('prestamos.php');
-            }
+            mensaje('exito', 'Préstamo #' . $idPrestamo . ' registrado. El equipo ya aparece como prestado.');
+            redirigir('prestamos.php');
         } catch (PDOException $e) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
-            // 1062: el UNIQUE de equipo_activo detuvo un segundo préstamo activo del mismo equipo
-            if (codigo_error($e) === 1062) {
+            // el procedimiento ya hizo ROLLBACK; aquí solo se traduce el error
+            if (codigo_error($e) === 1644) {
+                $errores[] = $e->errorInfo[2];  // mensaje del SIGNAL: en mantenimiento, ya prestado, etc.
+            } elseif (codigo_error($e) === 1062) {
                 $errores[] = 'Ese equipo ya tiene un préstamo activo.';
             } elseif (codigo_error($e) === 4025) {
                 $errores[] = 'La devolución prevista no puede ser antes del préstamo.';

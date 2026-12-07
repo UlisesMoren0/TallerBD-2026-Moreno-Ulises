@@ -14,7 +14,8 @@ if ($idSolicitante) {
         'SELECT p.id_prestamo, p.fecha_prestamo, p.fecha_prevista_devolucion, p.estado,
                 p.fecha_prevista_devolucion < NOW() AS vencido,
                 e.num_inventario, e.descripcion,
-                dv.fecha_devolucion, dv.condicion
+                dv.fecha_devolucion, dv.condicion,
+                fn_dias_retraso(p.id_prestamo) AS dias_retraso
            FROM prestamos p
           INNER JOIN equipos e      ON e.id_equipo = p.id_equipo
            LEFT JOIN devoluciones dv ON dv.id_prestamo = p.id_prestamo
@@ -31,7 +32,8 @@ if ($idEquipo) {
         'SELECT p.id_prestamo, p.fecha_prestamo, p.fecha_prevista_devolucion, p.estado,
                 p.fecha_prevista_devolucion < NOW() AS vencido,
                 s.nombre AS solicitante,
-                dv.fecha_devolucion, dv.condicion
+                dv.fecha_devolucion, dv.condicion,
+                fn_dias_retraso(p.id_prestamo) AS dias_retraso
            FROM prestamos p
           INNER JOIN solicitantes s ON s.id_solicitante = p.id_solicitante
            LEFT JOIN devoluciones dv ON dv.id_prestamo = p.id_prestamo
@@ -54,6 +56,15 @@ function insignia_prestamo(array $fila): string
     return $fila['vencido']
         ? '<span class="insignia insignia-vencido">Vencido</span>'
         : '<span class="insignia insignia-prestado">Activo</span>';
+}
+
+// fn_dias_retraso cuenta contra hoy si sigue activo, o contra el día en que regresó
+function insignia_retraso(int $dias): string
+{
+    if ($dias === 0) {
+        return '—';
+    }
+    return '<span class="insignia insignia-vencido">' . ($dias === 1 ? '1 día' : $dias . ' días') . '</span>';
 }
 
 function insignia_condicion(?string $condicion): string
@@ -108,6 +119,7 @@ require __DIR__ . '/includes/encabezado.php';
                                 <th>Devolución prevista</th>
                                 <th>Devolución</th>
                                 <th>Condición</th>
+                                <th>Retraso</th>
                                 <th>Estado</th>
                             </tr>
                         </thead>
@@ -120,11 +132,12 @@ require __DIR__ . '/includes/encabezado.php';
                                 <td data-label="Devolución prevista"><?= fecha_mx($fila['fecha_prevista_devolucion']) ?></td>
                                 <td data-label="Devolución"><?= fecha_mx($fila['fecha_devolucion']) ?></td>
                                 <td data-label="Condición"><?= insignia_condicion($fila['condicion']) ?></td>
+                                <td data-label="Retraso"><?= insignia_retraso((int) $fila['dias_retraso']) ?></td>
                                 <td data-label="Estado"><?= insignia_prestamo($fila) ?></td>
                             </tr>
                             <?php endforeach; ?>
                             <?php if (!$porPersona): ?>
-                                <tr><td colspan="7"><?= $idSolicitante ? 'Esta persona no tiene préstamos registrados.' : 'Selecciona una persona y presiona Consultar.' ?></td></tr>
+                                <tr><td colspan="8"><?= $idSolicitante ? 'Esta persona no tiene préstamos registrados.' : 'Selecciona una persona y presiona Consultar.' ?></td></tr>
                             <?php endif; ?>
                         </tbody>
                     </table>
@@ -155,6 +168,7 @@ require __DIR__ . '/includes/encabezado.php';
                                 <th>Devolución prevista</th>
                                 <th>Devolución</th>
                                 <th>Condición</th>
+                                <th>Retraso</th>
                                 <th>Estado</th>
                             </tr>
                         </thead>
@@ -167,11 +181,12 @@ require __DIR__ . '/includes/encabezado.php';
                                 <td data-label="Devolución prevista"><?= fecha_mx($fila['fecha_prevista_devolucion']) ?></td>
                                 <td data-label="Devolución"><?= fecha_mx($fila['fecha_devolucion']) ?></td>
                                 <td data-label="Condición"><?= insignia_condicion($fila['condicion']) ?></td>
+                                <td data-label="Retraso"><?= insignia_retraso((int) $fila['dias_retraso']) ?></td>
                                 <td data-label="Estado"><?= insignia_prestamo($fila) ?></td>
                             </tr>
                             <?php endforeach; ?>
                             <?php if (!$porEquipo): ?>
-                                <tr><td colspan="7"><?= $idEquipo ? 'Este equipo no tiene préstamos registrados.' : 'Selecciona un equipo y presiona Consultar.' ?></td></tr>
+                                <tr><td colspan="8"><?= $idEquipo ? 'Este equipo no tiene préstamos registrados.' : 'Selecciona un equipo y presiona Consultar.' ?></td></tr>
                             <?php endif; ?>
                         </tbody>
                     </table>

@@ -20,12 +20,12 @@ $activos = $pdo->query(
       ORDER BY p.fecha_prevista_devolucion"
 )->fetchAll();
 
-// Consulta 4: préstamos cuya fecha prevista ya pasó
+// Consulta 4: préstamos cuya fecha prevista ya pasó; los días los calcula la función almacenada
 $vencidos = $pdo->query(
     "SELECT p.id_prestamo, p.fecha_prevista_devolucion,
             e.num_inventario, e.descripcion,
             s.nombre AS solicitante, d.nombre AS departamento,
-            TIMESTAMPDIFF(DAY, p.fecha_prevista_devolucion, NOW()) AS dias_retraso
+            fn_dias_retraso(p.id_prestamo) AS dias_retraso
        FROM prestamos p
       INNER JOIN equipos e       ON e.id_equipo = p.id_equipo
       INNER JOIN solicitantes s  ON s.id_solicitante = p.id_solicitante

@@ -24,8 +24,8 @@ El diseño de la base de datos evita los problemas descritos en la solicitud: pr
 | Registro del repositorio | 13-nov | Repositorio privado y acceso del docente | Completo |
 | DDL | 16-nov | Estructura, claves y relaciones + este README | Entregado |
 | Frontend | 20-nov | HTML, CSS, JS, navegación y formularios | Entregado |
-| **Backend (este avance)** | **27-nov** | **PHP + MariaDB (SELECT, INSERT, UPDATE, DELETE, JOIN)** | **Entregado** |
-| Entrega final | 04-dic | Aplicación completa, `base_datos.sql` y manual PDF | Pendiente |
+| Backend | 27-nov | PHP + MariaDB (SELECT, INSERT, UPDATE, DELETE, JOIN) | Entregado |
+| **Entrega final** | **04-dic** | **Aplicación completa, `base_datos.sql`, roles y manual PDF** | **Entregado** |
 
 ## 3. Estructura del repositorio
 
@@ -33,10 +33,14 @@ El diseño de la base de datos evita los problemas descritos en la solicitud: pr
 .
 ├── README.md
 ├── .gitignore
+├── docs/
+│   └── manual_instalacion.pdf   # Manual de instalación (entregable C)
 ├── database/
-│   ├── 01_ddl_estructura.sql    # Estructura de la base de datos (DDL)
-│   ├── 02_datos_prueba.sql      # Datos de prueba
-│   └── 03_consultas.sql         # Consultas que pide la solicitud
+│   ├── base_datos.sql           # Script completo para reconstruir la base (entregable B)
+│   ├── admin_usuarios_roles.sql # Usuarios, roles y privilegios de MariaDB (requiere root)
+│   ├── 01_ddl_estructura.sql    # Avance 1: estructura
+│   ├── 02_datos_prueba.sql      # Avance 3: datos de prueba
+│   └── 03_consultas.sql         # Avance 3: consultas
 └── app/                         # Aplicación web (PHP 8)
     ├── config.ejemplo.php       # Plantilla de conexión (se copia como config.php)
     ├── includes/                # Conexión, sesión, funciones, encabezado y pie
@@ -166,29 +170,42 @@ Todas las claves foráneas usan `ON DELETE RESTRICT` y `ON UPDATE RESTRICT`: no 
 Cómo la estructura responde a las situaciones planteadas en la solicitud:
 
 - **Situación 1 – Préstamo duplicado.** La tabla `prestamos` tiene una columna generada `equipo_activo` que vale `id_equipo` mientras el préstamo está `ACTIVO` y `NULL` cuando se devuelve. Con un índice `UNIQUE` sobre esa columna, MariaDB rechaza un segundo préstamo activo del mismo equipo, incluso si dos encargados lo intentan casi al mismo tiempo.
-- **Situación 2 – Registro incompleto.** Se usa InnoDB (transaccional). El préstamo y el cambio de estado del equipo se ejecutarán dentro de una transacción (`COMMIT` / `ROLLBACK`) en un avance posterior.
-- **Situación 3 – Equipo fuera de servicio.** `equipos.estado` incluye `MANTENIMIENTO`, y la tabla `mantenimientos` conserva cada falla. El bloqueo del préstamo para equipos en ese estado se implementará con un trigger en un avance posterior.
+- **Situación 2 – Registro incompleto.** Se usa InnoDB (transaccional). El préstamo lo registra el procedimiento `sp_registrar_prestamo` dentro de una transacción (`COMMIT` / `ROLLBACK`); la devolución y el mantenimiento también son transacciones, desde PHP.
+- **Situación 3 – Equipo fuera de servicio.** `equipos.estado` incluye `MANTENIMIENTO`, y la tabla `mantenimientos` conserva cada falla. El procedimiento rechaza el préstamo de un equipo que no está disponible, y el trigger `trg_prestamos_antes_insertar` lo impide incluso con un `INSERT` directo en SQL.
 - **Situación 4 – Información histórica.** Ninguna clave foránea permite borrado en cascada, y los equipos no se eliminan: se marcan con `estado = 'BAJA'` y `fecha_baja`. Lo mismo aplica a solicitantes y usuarios mediante el campo `activo`.
-- **Situación 5 – Acceso diferenciado.** `usuarios.rol` define el nivel en la aplicación. Los usuarios y roles de MariaDB se configurarán en un script administrativo aparte.
+- **Situación 5 – Acceso diferenciado.** `usuarios.rol` define el nivel en la aplicación. En MariaDB hay dos roles (`rol_prestamos_admin` y `rol_prestamos_consulta`) en `admin_usuarios_roles.sql`; quien entra con rol Consulta puede conectarse con el usuario de solo lectura.
 - **Un préstamo se devuelve una sola vez.** `devoluciones.id_prestamo` es `UNIQUE`, así que un préstamo no puede cerrarse dos veces.
 - **Integridad adicional.** Restricciones `CHECK` (fecha prevista de devolución no anterior a la fecha del préstamo; fecha de salida de mantenimiento no anterior a la de ingreso) y `UNIQUE` en `num_inventario` y `num_institucional`.
 
-## 6. Cómo crear la estructura
+## 6. Cómo crear la base de datos
 
-El script no crea la base de datos ni contiene contraseñas. Se ejecuta sobre una base ya existente:
+`database/base_datos.sql` reconstruye todo: tablas, función, procedimiento, trigger, datos de prueba, consultas y pruebas de transacciones. No crea la base ni contiene contraseñas; se ejecuta sobre una base ya existente:
 
 ```bash
-mariadb -u <usuario> -p <nombre_base_de_datos> < database/01_ddl_estructura.sql
+mariadb -u <usuario> -p <nombre_base_de_datos> < database/base_datos.sql
 ```
 
 Para verificarlo:
 
 ```sql
 SHOW TABLES;
-SHOW CREATE TABLE prestamos;
+SHOW TRIGGERS;
+SELECT ROUTINE_TYPE, ROUTINE_NAME FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = DATABASE();
 ```
 
-El script se puede ejecutar varias veces: elimina y recrea las tablas del sistema, por lo que **borra los datos existentes**.
+El script se puede ejecutar varias veces: elimina y recrea todo, por lo que **borra los datos existentes**.
+
+Los usuarios y roles de MariaDB están en `database/admin_usuarios_roles.sql`. Necesita permisos de administrador y se ejecuta después de `base_datos.sql`.
+
+### SQL procedural
+
+| Objeto | Nombre | Uso en el sistema |
+|---|---|---|
+| Función | `fn_dias_retraso(id_prestamo)` | Días de retraso en la pestaña de vencidos y en el historial |
+| Procedimiento | `sp_registrar_prestamo(...)` | Registra un préstamo en una transacción con `SELECT ... FOR UPDATE` |
+| Trigger | `trg_prestamos_antes_insertar` | Impide abrir un préstamo de un equipo que no está disponible |
+
+El manual de instalación completo está en `docs/manual_instalacion.pdf`.
 
 Probado en MariaDB (InnoDB, `utf8mb4`).
 
@@ -198,8 +215,7 @@ El frontend está hecho solo con **HTML, CSS y JavaScript**, sin librerías ni r
 
 ### Cómo ejecutarlo
 
-1. Crear la estructura y cargar los datos de prueba:
-   `mariadb -u <usuario> -p <base> < database/01_ddl_estructura.sql` y luego `02_datos_prueba.sql`.
+1. Crear la base con `database/base_datos.sql` (sección 6).
 2. Copiar `app/config.ejemplo.php` como `app/config.php` y poner los datos de conexión.
 3. Publicar la carpeta `app/` en Apache y abrir `login.php`.
 4. Usuarios de prueba: `admin` (administrador) y `consulta` (solo consulta), contraseña `Prueba2026`.
