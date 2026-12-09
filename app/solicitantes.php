@@ -9,18 +9,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'elimi
     requiere_admin();
     $idSolicitante = entero($_POST['id_solicitante'] ?? '');
 
-    try {
-        $borrar = $pdo->prepare('DELETE FROM solicitantes WHERE id_solicitante = :id');
-        $borrar->execute(['id' => $idSolicitante]);
-        mensaje('exito', 'Solicitante eliminado.');
-    } catch (PDOException $e) {
-        // 1451: la llave foránea de prestamos (ON DELETE RESTRICT) impide borrarlo
-        if (codigo_error($e) !== 1451) {
-            throw $e;
-        }
-        mensaje('error', 'No se puede eliminar porque tiene préstamos registrados. Desactívalo para conservar su historial.');
-    }
-    redirigir('solicitantes.php');
+    $ocultar = $pdo->prepare(
+        'UPDATE solicitantes SET eliminado = 1, fecha_eliminacion = NOW() WHERE id_solicitante = :id'
+    );
+    $ocultar->execute(['id' => $idSolicitante]);
+    mensaje('exito', 'Solicitante eliminado de la lista. Sus datos se conservan en la base de datos para mantener el historial de préstamos.');
 }
 
 // LEFT JOIN para que también salgan quienes no tienen ningún préstamo
@@ -32,6 +25,7 @@ $solicitantes = $pdo->query(
        FROM solicitantes s
       INNER JOIN departamentos d ON d.id_departamento = s.id_departamento
        LEFT JOIN prestamos p ON p.id_solicitante = s.id_solicitante
+       WHERE s.eliminado = 0
       GROUP BY s.id_solicitante, s.nombre, s.num_institucional, s.activo, d.nombre
       ORDER BY s.nombre"
 )->fetchAll();
@@ -91,7 +85,7 @@ require __DIR__ . '/includes/encabezado.php';
                             <td data-label="Nombre"><?= e($persona['nombre']) ?></td>
                             <td data-label="No. institucional"><span class="codigo"><?= e($persona['num_institucional']) ?></span></td>
                             <td data-label="Departamento"><?= e($persona['departamento']) ?></td>
-                            <td data-label="Préstamos activos"><?= (int) $persona['prestamos_activos'] ?></td>
+                            <td data-label="Préstamos activos"><?= (int) $persona['prestamos_activos'] === 0 </td>
                             <td data-label="Estado">
                                 <?= $persona['activo']
                                     ? '<span class="insignia insignia-disponible">Activo</span>'
@@ -104,7 +98,7 @@ require __DIR__ . '/includes/encabezado.php';
                                 <a class="boton boton-secundario boton-chico" href="historial.php?id_solicitante=<?= $persona['id_solicitante'] ?>#por-persona">Historial</a>
                                 <?php if (es_admin() && (int) $persona['total_prestamos'] === 0): ?>
                                     <form class="form-en-linea" method="post" action="solicitantes.php"
-                                          data-confirmar="¿Eliminar a <?= e($persona['nombre']) ?>? Esta acción no se puede deshacer.">
+                                          data-confirmar="¿Eliminar a <?= e($persona['nombre']) ?>? Sus datos se conservan en la base de datos para mantener el historial de préstamos." novalidate>
                                         <input type="hidden" name="accion" value="eliminar">
                                         <input type="hidden" name="id_solicitante" value="<?= $persona['id_solicitante'] ?>">
                                         <button class="boton boton-peligro boton-chico" type="submit">Eliminar</button>

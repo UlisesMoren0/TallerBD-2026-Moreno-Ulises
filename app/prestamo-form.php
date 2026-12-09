@@ -79,7 +79,7 @@ $equipos = $pdo->query(
 $solicitantes = $pdo->query(
     'SELECT id_solicitante, nombre, num_institucional
        FROM solicitantes
-      WHERE activo = 1
+      WHERE activo = 1 AND eliminado = 0
       ORDER BY nombre'
 )->fetchAll();
 
